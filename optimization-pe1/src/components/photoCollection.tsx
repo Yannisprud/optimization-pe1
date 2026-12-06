@@ -77,6 +77,11 @@ export default function PhotoCollection() {
         setSelectedPhoto((current) => current?.src === src ? null : current);
     }, []);
 
+    const renamePhoto = useCallback((photo: Photo, name: string) => {
+        setPhotos((current) => current.map((item) => item.src === photo.src ? { ...item, name } : item));
+        setSelectedPhoto((current) => current?.src === photo.src ? { ...current, name } : current);
+    }, [setPhotos]);
+
     useEffect(() => {
         if (!selectedPhoto) return;
         function closeOnEscape(event: KeyboardEvent) {
@@ -166,7 +171,7 @@ export default function PhotoCollection() {
                     ) : (
                         <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                             {visiblePhotos.map((photo) => (
-                                <PhotoCard key={photo.src} photo={photo} onRemove={removePhoto} onSelect={setSelectedPhoto} />
+                                <PhotoCard key={photo.src} photo={photo} onRemove={removePhoto} onSelect={setSelectedPhoto} onRename={renamePhoto} />
                             ))}
                         </ul>
                     )}
