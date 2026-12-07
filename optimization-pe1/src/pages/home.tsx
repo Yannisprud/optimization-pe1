@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { lazy, Suspense, useMemo } from "react";
 import SiteLayout from "@/components/siteLayout";
-import { usePhotoStore } from "@/components/photoStore";
+import { usePhotoStore } from "@/logic/photoStore";
 
 const Carousel = lazy(() => import("@/components/carousel"));
 

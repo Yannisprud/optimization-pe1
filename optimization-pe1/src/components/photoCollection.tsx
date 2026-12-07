@@ -1,21 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import PhotoCard from "@/Cards/PhotoCard";
-import { usePhotoStore, type Photo } from "./photoStore";
+import { usePhotoStore, type Photo } from "../logic/photoStore";
+import {filterAndSortPhotos, validateFile} from "../logic/photoLogic"
 
 type SortOrder = "newest" | "oldest" | "name-asc" | "name-desc";
 
-const MAX_FILE_SIZE = 10 * 1024 * 1024;
-const SUPPORTED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
-
-function validateFile(file: File): string | undefined {
-    if (!SUPPORTED_TYPES.has(file.type.toLowerCase())) {
-        return "is not a supported image type (JPEG, PNG, or WebP).";
-    }
-    if (file.size > MAX_FILE_SIZE) {
-        return "is larger than the 10 MB limit.";
-    }
-    return undefined;
-}
 
 export default function PhotoCollection() {
     const [photos, setPhotos] = usePhotoStore();
@@ -25,17 +14,9 @@ export default function PhotoCollection() {
     const [uploadErrors, setUploadErrors] = useState<string[]>([]);
     const [selectedPhoto, setSelectedPhoto] = useState<Photo | null>(null);
 
-    const visiblePhotos = useMemo(() => {
-        const normalizedQuery = query.trim().toLocaleLowerCase();
-        return photos
-            .filter((photo) => photo.name.toLocaleLowerCase().includes(normalizedQuery))
-            .filter((photo) => typeFilter === "all" || photo.type === typeFilter)
-            .toSorted((a, b) => {
-                if (sortOrder === "name-asc") return a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
-                if (sortOrder === "name-desc") return b.name.localeCompare(a.name, undefined, { sensitivity: "base" });
-                return sortOrder === "newest" ? b.dateAdded - a.dateAdded : a.dateAdded - b.dateAdded;
-            });
-    }, [photos, query, typeFilter, sortOrder]);
+    const visiblePhotos = useMemo(() => filterAndSortPhotos(photos, query, typeFilter, sortOrder), 
+    [photos, query, typeFilter, sortOrder],
+)
 
     function handleChange(event: React.ChangeEvent<HTMLInputElement>) {
         const files = Array.from(event.target.files || []);
